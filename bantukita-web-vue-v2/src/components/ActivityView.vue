@@ -1,33 +1,38 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { useBantuKitaStore } from '../composables/useBantuKitaStore'
+import { ref, computed } from "vue";
+import { useBantuKitaStore } from "../composables/useBantuKitaStore";
 
-const { orders, formatRp, submitRating, openWorkerProfile, showToast } = useBantuKitaStore()
+const { orders, formatRp, submitRating, openWorkerProfile, showToast } =
+  useBantuKitaStore();
 
-const statusFilter = ref('Dalam Proses')
-const detailOrderId = ref('')
-const starInput = ref(5)
-const commentInput = ref('')
+const statusFilter = ref("Dalam Proses");
+const detailOrderId = ref("");
+const starInput = ref(5);
+const commentInput = ref("");
 
-const filteredOrders = computed(() => orders.value.filter((o) => o.status === statusFilter.value))
-const activeDetail = computed(() => orders.value.find((o) => o.id === detailOrderId.value) || null)
+const filteredOrders = computed(() =>
+  orders.value.filter((o) => o.status === statusFilter.value),
+);
+const activeDetail = computed(
+  () => orders.value.find((o) => o.id === detailOrderId.value) || null,
+);
 
 function viewDetail(ord) {
-  detailOrderId.value = ord.id
-  starInput.value = ord.userRating || 5
-  commentInput.value = ord.userReview || ''
+  detailOrderId.value = ord.id;
+  starInput.value = ord.userRating || 5;
+  commentInput.value = ord.userReview || "";
 }
 
 function cancelOrder(ord) {
-  ord.status = 'Dibatalkan'
-  ord.workStage = 'Dibatalkan'
-  ord.estimateText = 'Pesanan dibatalkan oleh pengguna.'
-  showToast(`Pesanan ${ord.id} telah dibatalkan.`)
+  ord.status = "Dibatalkan";
+  ord.workStage = "Dibatalkan";
+  ord.estimateText = "Pesanan dibatalkan oleh pengguna.";
+  showToast(`Pesanan ${ord.id} telah dibatalkan.`);
 }
 
 function handleRateSubmit() {
-  if (!activeDetail.value) return
-  submitRating(activeDetail.value, starInput.value, commentInput.value)
+  if (!activeDetail.value) return;
+  submitRating(activeDetail.value, starInput.value, commentInput.value);
 }
 </script>
 
@@ -36,8 +41,12 @@ function handleRateSubmit() {
     <!-- ==================== DETAIL PESANAN ==================== -->
     <div v-if="activeDetail">
       <div class="section-header">
-        <button class="btn-bk-outline" @click="detailOrderId = ''">← Kembali ke Aktivitas</button>
-        <span class="bk-chip">{{ activeDetail.status }} • {{ activeDetail.id }}</span>
+        <button class="btn-bk-outline" @click="detailOrderId = ''">
+          ← Kembali ke Aktivitas
+        </button>
+        <span class="bk-chip"
+          >{{ activeDetail.status }} • {{ activeDetail.id }}</span
+        >
       </div>
 
       <div class="two-col-web">
@@ -45,21 +54,39 @@ function handleRateSubmit() {
           <div
             class="tw:[background:var(--bk-mint)] tw:text-[color:var(--bk-green)] tw:font-extrabold tw:[padding:10px_14px] tw:rounded-[12px] tw:mb-[14px]"
           >
-            {{ activeDetail.status === 'Riwayat' ? 'Pesanan Selesai' : activeDetail.workStage }}
+            {{
+              activeDetail.status === "Riwayat"
+                ? "Pesanan Selesai"
+                : activeDetail.workStage
+            }}
           </div>
 
-          <small class="tw:text-[color:var(--bk-muted)]">Info Perjalanan & Mitra</small>
-          <h3 class="tw:[margin:2px_0]">{{ activeDetail.workerName }} ({{ activeDetail.category }})</h3>
-          <p class="tw:text-[length:13px] tw:text-[color:#334155]">{{ activeDetail.originInfo }}</p>
-          <p class="tw:text-[length:13px] tw:text-[color:var(--bk-green)] tw:font-bold tw:[margin:6px_0]">
+          <small class="tw:text-[color:var(--bk-muted)]"
+            >Info Perjalanan & Mitra</small
+          >
+          <h3 class="tw:[margin:2px_0]">
+            {{ activeDetail.workerName }} ({{ activeDetail.category }})
+          </h3>
+          <p class="tw:text-[length:13px] tw:text-[color:#334155]">
+            {{ activeDetail.originInfo }}
+          </p>
+          <p
+            class="tw:text-[length:13px] tw:text-[color:var(--bk-green)] tw:font-bold tw:[margin:6px_0]"
+          >
             {{ activeDetail.estimateText }}
           </p>
-          <small class="tw:text-[color:var(--bk-muted)]">Waktu Pesan: {{ activeDetail.date }}</small>
+          <small class="tw:text-[color:var(--bk-muted)]"
+            >Waktu Pesan: {{ activeDetail.date }}</small
+          >
 
-          <hr class="tw:[border-top:1px_dashed_var(--bk-border)] tw:[margin:14px_0] tw:[border-right:none] tw:[border-bottom:none] tw:[border-left:none]" />
+          <hr
+            class="tw:[border-top:1px_dashed_var(--bk-border)] tw:[margin:14px_0] tw:[border-right:none] tw:[border-bottom:none] tw:[border-left:none]"
+          />
 
           <small class="tw:text-[color:var(--bk-muted)]">Alamat Pemesan</small>
-          <p class="tw:text-[length:13px] tw:mt-[4px]">📍 {{ activeDetail.address }}</p>
+          <p class="tw:text-[length:13px] tw:mt-[4px]">
+            📍 {{ activeDetail.address }}
+          </p>
         </div>
 
         <div class="bk-card">
@@ -70,7 +97,11 @@ function handleRateSubmit() {
           </div>
           <div class="receipt-line">
             <span>Metode Pembayaran</span>
-            <span>{{ activeDetail.paymentMethod }} ({{ activeDetail.bankDetail }})</span>
+            <span
+              >{{ activeDetail.paymentMethod }} ({{
+                activeDetail.bankDetail
+              }})</span
+            >
           </div>
           <div class="receipt-line">
             <span>Nomor Referensi</span>
@@ -88,7 +119,9 @@ function handleRateSubmit() {
                 v-for="s in 5"
                 :key="s"
                 class="tw:text-[length:28px] tw:[background:none] tw:[border:none] tw:cursor-pointer"
-                :class="s <= starInput ? 'tw:text-[#f59e0b]' : 'tw:text-[#cbd5e1]'"
+                :class="
+                  s <= starInput ? 'tw:text-[#f59e0b]' : 'tw:text-[#cbd5e1]'
+                "
                 @click="starInput = s"
               >
                 ★
@@ -101,14 +134,31 @@ function handleRateSubmit() {
               placeholder="Tulis ulasan pengalaman Anda..."
             />
             <div class="tw:flex tw:gap-[10px] tw:mt-[12px]">
-              <button class="btn-bk" @click="handleRateSubmit">Simpan Ulasan</button>
-              <button class="btn-bk-outline" @click="openWorkerProfile(activeDetail.workerId)">Pesan Lagi</button>
+              <button class="btn-bk" @click="handleRateSubmit">
+                Simpan Ulasan
+              </button>
+              <button
+                class="btn-bk-outline"
+                @click="openWorkerProfile(activeDetail.workerId)"
+              >
+                Pesan Lagi
+              </button>
             </div>
           </div>
 
-          <div v-else-if="activeDetail.status === 'Dalam Proses'" class="tw:mt-[16px] tw:flex tw:gap-[10px]">
-            <button class="btn-bk-danger" @click="cancelOrder(activeDetail)">Batalkan Pesanan</button>
-            <button class="btn-bk-outline" @click="openWorkerProfile(activeDetail.workerId)">Pesan Lagi</button>
+          <div
+            v-else-if="activeDetail.status === 'Dalam Proses'"
+            class="tw:mt-[16px] tw:flex tw:gap-[10px]"
+          >
+            <button class="btn-bk-danger" @click="cancelOrder(activeDetail)">
+              Batalkan Pesanan
+            </button>
+            <button
+              class="btn-bk-outline"
+              @click="openWorkerProfile(activeDetail.workerId)"
+            >
+              Pesan Lagi
+            </button>
           </div>
         </div>
       </div>
@@ -130,24 +180,38 @@ function handleRateSubmit() {
         </div>
       </div>
 
-      <div v-if="filteredOrders.length === 0" class="bk-card tw:text-center tw:[padding:36px] tw:text-[color:var(--bk-muted)]">
-        Belum ada pesanan pada status <strong>{{ statusFilter }}</strong>.
+      <div
+        v-if="filteredOrders.length === 0"
+        class="bk-card tw:text-center tw:[padding:36px] tw:text-[color:var(--bk-muted)]"
+      >
+        Belum ada pesanan pada status <strong>{{ statusFilter }}</strong
+        >.
       </div>
 
       <div class="workers-web-grid">
         <div v-for="ord in filteredOrders" :key="ord.id" class="bk-card">
           <div class="tw:flex tw:justify-between tw:mb-[8px]">
-            <small class="tw:text-[color:var(--bk-muted)]">{{ ord.date }} • {{ ord.id }}</small>
-            <strong class="tw:text-[color:var(--bk-green)]">{{ formatRp(ord.totalCost) }}</strong>
+            <small class="tw:text-[color:var(--bk-muted)]"
+              >{{ ord.date }} • {{ ord.id }}</small
+            >
+            <strong class="tw:text-[color:var(--bk-green)]">{{
+              formatRp(ord.totalCost)
+            }}</strong>
           </div>
 
           <div class="tw:flex tw:gap-[6px] tw:items-center">
             <span class="bk-chip">{{ ord.category }}</span>
             <span class="bk-chip warn">{{ ord.workStage }}</span>
           </div>
-          <h4 class="tw:text-[length:16px] tw:[margin:6px_0]">{{ ord.serviceName }}</h4>
-          <p class="tw:text-[length:13px] tw:text-[color:#334155]">✅ {{ ord.workerName }} • Bayar: {{ ord.paymentStatus }}</p>
-          <small class="tw:block tw:text-[color:var(--bk-muted)] tw:mt-[4px]">{{ ord.estimateText }}</small>
+          <h4 class="tw:text-[length:16px] tw:[margin:6px_0]">
+            {{ ord.serviceName }}
+          </h4>
+          <p class="tw:text-[length:13px] tw:text-[color:#334155]">
+            ✅ {{ ord.workerName }} • Bayar: {{ ord.paymentStatus }}
+          </p>
+          <small class="tw:block tw:text-[color:var(--bk-muted)] tw:mt-[4px]">{{
+            ord.estimateText
+          }}</small>
 
           <div class="tw:mt-[12px] tw:flex tw:justify-end">
             <button class="btn-bk sm" @click="viewDetail(ord)">Detail</button>
